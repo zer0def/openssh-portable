@@ -35,7 +35,7 @@ enum sshfp_types {
 	SSHFP_KEY_ECDSA = 3,
 	SSHFP_KEY_ED25519 = 4,
 	/* unassigned 5 */
-	/* ed448 6 */
+	SSHFP_KEY_ED448 = 6,
 	SSHFP_KEY_MLDSA44_ED25519 = 7,
 	SSHFP_KEY_MLDSA87_P384 = 8,
 };

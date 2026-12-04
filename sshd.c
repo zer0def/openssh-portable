@@ -1733,6 +1733,9 @@ main(int ac, char **av)
 		case KEY_RSA:
 		case KEY_ECDSA:
 		case KEY_ED25519:
+#ifdef WITH_ED448
+		case KEY_ED448:
+#endif
 		case KEY_MLDSA44_ED25519:
 		case KEY_MLDSA87_P384:
 		case KEY_ECDSA_P256_SK:

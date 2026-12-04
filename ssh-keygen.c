@@ -271,6 +271,12 @@ ask_filename(struct passwd *pw, const char *prompt)
 		case KEY_ED25519_CERT:
 			name = _PATH_SSH_CLIENT_ID_ED25519;
 			break;
+#ifdef WITH_ED448
+		case KEY_ED448:
+		case KEY_ED448_CERT:
+			name = _PATH_SSH_CLIENT_ID_ED448;
+			break;
+#endif
 		case KEY_ED25519_SK:
 		case KEY_ED25519_SK_CERT:
 			name = _PATH_SSH_CLIENT_ID_ED25519_SK;
@@ -1061,6 +1067,9 @@ do_gen_all_hostkeys(struct passwd *pw)
 		{ "ecdsa", "ECDSA",_PATH_HOST_ECDSA_KEY_FILE },
 #endif /* WITH_OPENSSL */
 		{ "ed25519", "ED25519",_PATH_HOST_ED25519_KEY_FILE },
+#ifdef WITH_ED448
+		{ "ed448", "ED448",_PATH_HOST_ED448_KEY_FILE },
+#endif
 #ifdef USE_MLDSA
 		{ "mldsa44-ed25519", "MLDSA44-ED25519",
 		     _PATH_HOST_MLDSA44_ED25519_KEY_FILE },
@@ -1654,6 +1663,9 @@ do_change_comment(struct passwd *pw, const char *identity_comment)
 	}
 
 	if (private->type != KEY_ED25519 &&
+#ifdef WITH_ED448
+	    private->type != KEY_ED448 &&
+#endif
 	    private_key_format != SSHKEY_PRIVATE_OPENSSH) {
 		error("Comments are only supported for keys stored in "
 		    "the new format (-o).");
@@ -3893,8 +3905,11 @@ usage(void)
 	fprintf(stderr,
 	    "usage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n"
 	    "                  [-m format] [-N new_passphrase] [-O option]\n"
-	    "                  [-t ecdsa|ecdsa-sk|ecdsa384-sk|ed25519|ed25519-sk|\n"
-	    "                      mldsa44-ed25519|mldsa87-p384|rsa] [-w provider]\n"
+	    "                  [-t ecdsa|ecdsa-sk|ecdsa384-sk|ed25519|ed25519-sk|"
+#ifdef WITH_ED448
+	    "ed448|"
+#endif
+	    "\n                      mldsa44-ed25519|mldsa87-p384|rsa] [-w provider]\n"
 	    "                  [-Z cipher]\n"
 	    "       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n"
 	    "                   [-P old_passphrase] [-Z cipher]\n"
@@ -4443,6 +4458,11 @@ main(int argc, char **argv)
 			n += do_print_resource_record(pw,
 			    _PATH_HOST_MLDSA87_P384_KEY_FILE, rr_hostname,
 			    print_generic, opts, nopts);
+#ifdef WITH_ED448
+			n += do_print_resource_record(pw,
+			    _PATH_HOST_ED448_KEY_FILE, rr_hostname,
+			    print_generic, opts, nopts);
+#endif
 			if (n == 0)
 				fatal("no keys found.");
 			exit(0);
