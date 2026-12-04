@@ -1798,6 +1798,10 @@ main(int ac, char **av)
 			L_PUBKEY(_PATH_HOST_ED25519_KEY_FILE, 5);
 			L_PUBKEY(_PATH_HOST_RSA_KEY_FILE, 6);
 			L_PUBKEY(_PATH_HOST_MLDSA44_ED25519_KEY_FILE, 7);
+#ifdef WITH_ED448
+			L_CERT(_PATH_HOST_ED25519_KEY_FILE, 8);
+			L_PUBKEY(_PATH_HOST_ED25519_KEY_FILE, 9);
+#endif
 			if (loaded == 0)
 				debug("HostbasedAuthentication enabled but no "
 				   "local public host keys could be loaded.");

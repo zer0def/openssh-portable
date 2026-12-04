@@ -92,6 +92,10 @@ extern const struct sshkey_impl sshkey_ed25519_impl;
 extern const struct sshkey_impl sshkey_ed25519_cert_impl;
 extern const struct sshkey_impl sshkey_ed25519_sk_impl;
 extern const struct sshkey_impl sshkey_ed25519_sk_cert_impl;
+#ifdef WITH_ED448
+extern const struct sshkey_impl sshkey_ed448_impl;
+extern const struct sshkey_impl sshkey_ed448_cert_impl;
+#endif
 # ifdef USE_MLDSA
 extern const struct sshkey_impl sshkey_mldsa44_ed25519_impl;
 extern const struct sshkey_impl sshkey_mldsa44_ed25519_cert_impl;
@@ -120,6 +124,10 @@ extern const struct sshkey_impl sshkey_rsa_sha512_cert_impl;
 const struct sshkey_impl * const keyimpls[] = {
 	&sshkey_ed25519_impl,
 	&sshkey_ed25519_cert_impl,
+#ifdef WITH_ED448
+	&sshkey_ed448_impl,
+	&sshkey_ed448_cert_impl,
+#endif
 #ifdef ENABLE_SK
 	&sshkey_ed25519_sk_impl,
 	&sshkey_ed25519_sk_cert_impl,
@@ -441,6 +449,10 @@ sshkey_type_plain(int type)
 		return KEY_ECDSA_SK;
 	case KEY_ED25519_CERT:
 		return KEY_ED25519;
+#ifdef WITH_ED448
+	case KEY_ED448_CERT:
+		return KEY_ED448;
+#endif
 	case KEY_MLDSA44_ED25519_CERT:
 		return KEY_MLDSA44_ED25519;
 	case KEY_ED25519_SK_CERT:
@@ -463,6 +475,10 @@ sshkey_type_certified(int type)
 		return KEY_ECDSA_SK_CERT;
 	case KEY_ED25519:
 		return KEY_ED25519_CERT;
+#ifdef WITH_ED448
+	case KEY_ED448:
+		return KEY_ED448_CERT;
+#endif
 	case KEY_MLDSA44_ED25519:
 		return KEY_MLDSA44_ED25519_CERT;
 	case KEY_ED25519_SK:
@@ -2648,6 +2664,9 @@ sshkey_private_deserialize(struct sshbuf *buf, struct sshkey **kp)
 	char *tname = NULL;
 	char *expect_sk_application = NULL;
 	u_char *expect_ed25519_pk = NULL;
+#ifdef WITH_ED448
+	EVP_PKEY *expect_ed448_pk = NULL;
+#endif
 	struct sshkey *k = NULL;
 	int type, r = SSH_ERR_INTERNAL_ERROR;
 
@@ -2682,6 +2701,13 @@ sshkey_private_deserialize(struct sshbuf *buf, struct sshkey **kp)
 		expect_ed25519_pk = k->ed25519_pk;
 		k->sk_application = NULL;
 		k->ed25519_pk = NULL;
+#ifdef WITH_ED448
+		if (sshkey_type_plain(k->type) == KEY_ED448) {
+			expect_ed448_pk = k->pkey;
+			if (expect_ed448_pk != NULL)
+				EVP_PKEY_up_ref(expect_ed448_pk);
+		}
+#endif
 	} else {
 		if ((k = sshkey_new(type)) == NULL) {
 			r = SSH_ERR_ALLOC_FAIL;
@@ -2702,6 +2728,13 @@ sshkey_private_deserialize(struct sshbuf *buf, struct sshkey **kp)
 		r = SSH_ERR_KEY_CERT_MISMATCH;
 		goto out;
 	}
+#ifdef WITH_ED448
+	if (expect_ed448_pk != NULL &&
+	    (k->pkey == NULL || EVP_PKEY_cmp(expect_ed448_pk, k->pkey) != 1)) {
+		r = SSH_ERR_KEY_CERT_MISMATCH;
+		goto out;
+	}
+#endif
 	/* success */
 	r = 0;
 	if (kp != NULL) {
@@ -2713,6 +2746,9 @@ sshkey_private_deserialize(struct sshbuf *buf, struct sshkey **kp)
 	sshkey_free(k);
 	free(expect_sk_application);
 	free(expect_ed25519_pk);
+#ifdef WITH_ED448
+	EVP_PKEY_free(expect_ed448_pk);
+#endif
 	return r;
 }
 
@@ -3434,6 +3470,9 @@ sshkey_private_to_fileblob(struct sshkey *key, struct sshbuf *blob,
 	case KEY_ED25519:
 #endif /* WITH_OPENSSL */
 	case KEY_ED25519_SK:
+#ifdef WITH_ED448
+	case KEY_ED448:
+#endif
 #ifdef WITH_OPENSSL
 	case KEY_ECDSA_SK:
 #endif /* WITH_OPENSSL */
@@ -3680,6 +3719,17 @@ sshkey_parse_private_pem_fileblob(struct sshbuf *blob, int type,
 		sshbuf_dump_data(prv->ed25519_sk, ED25519_SK_SZ, stderr);
 #endif
 #endif /* OPENSSL_HAS_ED25519 */
+#ifdef WITH_ED448
+	} else if (EVP_PKEY_base_id(pk) == EVP_PKEY_ED448 &&
+	    (type == KEY_UNSPEC || type == KEY_ED448)) {
+		if ((prv = sshkey_new(KEY_UNSPEC)) == NULL) {
+			r = SSH_ERR_ALLOC_FAIL;
+			goto out;
+		}
+		prv->type = KEY_ED448;
+		EVP_PKEY_up_ref(pk);
+		prv->pkey = pk;
+#endif /* WITH_ED448 */
 	} else {
 		r = SSH_ERR_INVALID_FORMAT;
 		goto out;

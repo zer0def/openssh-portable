@@ -9,7 +9,8 @@ ktype1=ed25519; ktype2=ed25519; ktype3=ed25519;
 ktype4=ed25519; ktype5=ed25519; ktype6=ed25519;
 for t in $SSH_KEYTYPES; do
 	case "$t" in
-		ecdsa*)		ktype2=ecdsa ;;
+		ssh-ed448)	ktype2=ed448 ;;
+		ecdsa*)		test "x$ktype2" = "xed25519" && ktype2=ecdsa ;;
 		ssh-rsa)	ktype3=rsa ;;
 		sk-ssh-ed25519@openssh.com)		ktype5=ed25519-sk ;;
 		sk-ecdsa-sha2-nistp256@openssh.com)	ktype6=ecdsa-sk ;;

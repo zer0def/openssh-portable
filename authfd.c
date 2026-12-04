@@ -608,6 +608,10 @@ ssh_add_identity_constrained(int sock, struct sshkey *key,
 #endif
 	case KEY_ED25519:
 	case KEY_ED25519_CERT:
+#if WITH_ED448
+	case KEY_ED448:
+	case KEY_ED448_CERT:
+#endif
 	case KEY_MLDSA44_ED25519:
 	case KEY_MLDSA44_ED25519_CERT:
 	case KEY_ED25519_SK:

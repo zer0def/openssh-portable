@@ -3549,6 +3549,36 @@ if test "x$openssl" = "xyes" ; then
 			OPENSSL_SEEDS_ITSELF=yes
 		]
 	)
+
+	# Ed448 opt-in flag (default off)
+	AC_ARG_WITH([ed448],
+		[  --with-ed448            Enable Ed448 key support (requires OpenSSL Ed448)],
+		[ with_ed448=$withval ],
+		[ with_ed448=no ]
+	)
+	if test "x$with_ed448" = "xyes" ; then
+		AC_MSG_CHECKING([whether OpenSSL has ED448 support])
+		AC_LINK_IFELSE(
+			[AC_LANG_PROGRAM([[
+		#include <string.h>
+		#include <openssl/evp.h>
+			]], [[
+			unsigned char buf[57];
+			memset(buf, 0, sizeof(buf));
+			exit(EVP_PKEY_new_raw_private_key(EVP_PKEY_ED448, NULL,
+			    buf, sizeof(buf)) == NULL);
+			]])],
+			[
+				AC_MSG_RESULT([yes])
+				AC_DEFINE([WITH_ED448], [1],
+				    [Ed448 key support])
+			],
+			[
+				AC_MSG_RESULT([no])
+				AC_MSG_ERROR([Ed448 requested but OpenSSL lacks Ed448 support])
+			]
+		)
+	fi
 fi
 
 # PRNGD TCP socket

@@ -66,12 +66,23 @@ int ssh_port = SSH_DEFAULT_PORT;
 #define KT_ECDSA_SK	(1<<4)
 #define KT_ED25519_SK	(1<<5)
 #define KT_MLDSA44_ED25519 (1<<6)
+#ifdef WITH_ED448
+#define KT_ED448	(1<<7)
+#endif
 
 #define KT_MIN		KT_RSA
+#ifdef WITH_ED448
+#define KT_MAX		KT_ED448
+#else
 #define KT_MAX		KT_MLDSA44_ED25519
+#endif
 
 int get_cert = 0;
-int get_keytypes = KT_RSA|KT_ECDSA|KT_ED25519|KT_ECDSA_SK|KT_ED25519_SK|KT_MLDSA44_ED25519;
+int get_keytypes = KT_RSA|KT_ECDSA|KT_ED25519|KT_ECDSA_SK|KT_ED25519_SK|KT_MLDSA44_ED25519
+#ifdef WITH_ED448
+    |KT_ED448
+#endif
+    ;
 
 int hash_hosts = 0;		/* Hash hostname on output */
 
@@ -278,6 +289,12 @@ keygrab_ssh2(con *c)
 		    "sk-ssh-ed25519-cert-v01@openssh.com" :
 		    "sk-ssh-ed25519@openssh.com";
 		break;
+#ifdef WITH_ED448
+	case KT_ED448:
+		myproposal[PROPOSAL_SERVER_HOST_KEY_ALGS] = get_cert ?
+		    "ssh-ed448-cert-v01@openssh.com" : "ssh-ed448";
+		break;
+#endif
 	default:
 		fatal("unknown key type %d", c->c_keytype);
 		break;
@@ -834,6 +851,11 @@ main(int argc, char **argv)
 				case KEY_MLDSA44_ED25519:
 					get_keytypes |= KT_MLDSA44_ED25519;
 					break;
+#ifdef WITH_ED448
+				case KEY_ED448:
+					get_keytypes |= KT_ED448;
+					break;
+#endif
 				case KEY_UNSPEC:
 				default:
 					fatal("Unknown key type \"%s\"", tname);

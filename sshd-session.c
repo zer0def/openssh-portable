@@ -433,6 +433,9 @@ get_hostkey_by_type(int type, int nid, int need_private, struct ssh *ssh)
 		case KEY_RSA_CERT:
 		case KEY_ECDSA_CERT:
 		case KEY_ED25519_CERT:
+#ifdef WITH_ED448
+		case KEY_ED448_CERT:
+#endif
 		case KEY_ECDSA_SK_CERT:
 		case KEY_ED25519_SK_CERT:
 		case KEY_MLDSA44_ED25519_CERT:

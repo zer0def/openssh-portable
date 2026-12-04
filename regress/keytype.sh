@@ -12,6 +12,7 @@ for i in ${SSH_KEYTYPES}; do
 	case "$i" in
 		ssh-rsa)		ktypes="$ktypes rsa-2048 rsa-3072" ;;
 		ssh-ed25519)		ktypes="$ktypes ed25519-512" ;;
+		ssh-ed448)		ktypes="$ktypes ed448-448" ;;
 		ecdsa-sha2-nistp256)	ktypes="$ktypes ecdsa-256" ;;
 		ecdsa-sha2-nistp384)	ktypes="$ktypes ecdsa-384" ;;
 		ecdsa-sha2-nistp521)	ktypes="$ktypes ecdsa-521" ;;
@@ -27,6 +28,7 @@ for kt in $ktypes; do
 	xtype=`echo ${kt}  | awk -F- '{print $1}'`
 	case "$kt" in
 	mldsa*|*sk) type="$kt"; bits="n/a"; bits_arg="";;
+#	ed448-*)type=$xtype; bits=$xbits; bits_arg="";;
 	*) type=$xtype; bits=$xbits; bits_arg="-b $bits";;
 	esac
 	verbose "keygen $type, $bits bits"
@@ -40,6 +42,7 @@ kname_to_ktype() {
 	ecdsa-384)	echo ecdsa-sha2-nistp384;;
 	ecdsa-521)	echo ecdsa-sha2-nistp521;;
 	ed25519-512)	echo ssh-ed25519;;
+	ed448-448)	echo ssh-ed448;;
 	rsa-*)		echo rsa-sha2-512,rsa-sha2-256,ssh-rsa;;
 	ed25519-sk)	echo sk-ssh-ed25519@openssh.com;;
 	ecdsa-sk)	echo sk-ecdsa-sha2-nistp256@openssh.com;;

@@ -35,6 +35,39 @@ if [ "x$exp" != "x$fp" ] ; then
 	fail "incorrect SHA256 SSHFP output"
 fi
 
+if ${SSH} -Q key-plain | grep -q '^ssh-ed448$'; then
+	fp=`${SSHKEYGEN} -r test -f ${SRC}/ed448_openssh.pub | \
+	    awk '$5=="1"{print $6}'`
+	if [ "$fp" != "90ae36c2840a28da220ec346d116cf4e262e6cfe" ]; then
+		fail "ed448 keygen fingerprint sha1"
+	fi
+	fp=`${SSHKEYGEN} -r test -f ${SRC}/ed448_openssh.pub | \
+	    awk '$5=="2"{print $6}'`
+	if [ "$fp" != \
+	    "6a1464a448902534ad7c8dbebb90dac28fef304fc67e9645790107e95879a406" ]; then
+		fail "ed448 keygen fingerprint sha256"
+	fi
+
+	# Expect two lines of output without an explicit algorithm
+	fp=`${SSHKEYGEN} -r test -f ${SRC}/ed448_openssh.pub | wc -l`
+	if [ $(($fp + 0)) -ne 2 ] ; then
+		fail "incorrect number of ED448 SSHFP records $fp (expected 2)"
+	fi
+
+	# Test explicit algorithm selection
+	exp="test IN SSHFP 6 1 90ae36c2840a28da220ec346d116cf4e262e6cfe"
+	fp=`${SSHKEYGEN} -Ohashalg=sha1 -r test -f ${SRC}/ed448_openssh.pub`
+	if [ "x$exp" != "x$fp" ] ; then
+		fail "incorrect ED448 SHA1 SSHFP output"
+	fi
+
+	exp="test IN SSHFP 6 2 6a1464a448902534ad7c8dbebb90dac28fef304fc67e9645790107e95879a406"
+	fp=`${SSHKEYGEN} -Ohashalg=sha256 -r test -f ${SRC}/ed448_openssh.pub`
+	if [ "x$exp" != "x$fp" ] ; then
+		fail "incorrect ED448 SHA256 SSHFP output"
+	fi
+fi
+
 if ${SSH} -Q key-plain | grep ssh-rsa >/dev/null; then
 	fp=`${SSHKEYGEN} -r test -f ${SRC}/rsa_openssh.pub | awk '$5=="1"{print $6}'`
 	if [ "$fp" != "99c79cc09f5f81069cc017cdf9552cfc94b3b929" ]; then

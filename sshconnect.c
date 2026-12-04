@@ -1816,6 +1816,9 @@ show_other_keys(struct hostkeys *hostkeys, struct sshkey *key)
 		KEY_RSA,
 		KEY_ECDSA,
 		KEY_ED25519,
+#ifdef WITH_ED448
+		KEY_ED448,
+#endif
 		KEY_MLDSA44_ED25519,
 		-1
 	};

@@ -61,6 +61,8 @@ enum sshkey_types {
 	KEY_ECDSA_SK_CERT,
 	KEY_ED25519_SK,
 	KEY_ED25519_SK_CERT,
+	KEY_ED448,
+	KEY_ED448_CERT,
 	KEY_MLDSA44_ED25519,
 	KEY_MLDSA44_ED25519_CERT,
 	KEY_UNSPEC
@@ -139,6 +141,10 @@ struct sshkey {
 
 #define	ED25519_SK_SZ	crypto_sign_ed25519_SECRETKEYBYTES
 #define	ED25519_PK_SZ	crypto_sign_ed25519_PUBLICKEYBYTES
+
+#define	ED448_SK_SZ	57
+#define	ED448_PK_SZ	57
+#define	ED448_SIG_SZ	114
 
 /* Additional fields contained in signature */
 struct sshkey_sig_details {

@@ -93,6 +93,11 @@ dns_read_key(uint8_t *algorithm, uint8_t *digest_type,
 	case KEY_ED25519:
 		*algorithm = SSHFP_KEY_ED25519;
 		break;
+#ifdef WITH_ED448
+	case KEY_ED448:
+		*algorithm = SSHFP_KEY_ED448;
+		break;
+#endif
 	default:
 		*algorithm = SSHFP_KEY_RESERVED; /* 0 */
 	}
