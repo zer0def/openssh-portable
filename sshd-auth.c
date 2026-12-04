@@ -248,6 +248,9 @@ list_hostkey_types(void)
 			/* FALLTHROUGH */
 		case KEY_ECDSA:
 		case KEY_ED25519:
+#ifdef WITH_ED448
+		case KEY_ED448:
+#endif
 		case KEY_MLDSA44_ED25519:
 		case KEY_MLDSA87_P384:
 		case KEY_ECDSA_P256_SK:
@@ -270,6 +273,9 @@ list_hostkey_types(void)
 			/* FALLTHROUGH */
 		case KEY_ECDSA_CERT:
 		case KEY_ED25519_CERT:
+#ifdef WITH_ED448
+		case KEY_ED448_CERT:
+#endif
 		case KEY_MLDSA44_ED25519_CERT:
 		case KEY_MLDSA87_P384_CERT:
 		case KEY_ECDSA_P256_SK_CERT:
@@ -297,6 +303,9 @@ get_hostkey_public_by_type(int type, int nid, struct ssh *ssh)
 		case KEY_RSA_CERT:
 		case KEY_ECDSA_CERT:
 		case KEY_ED25519_CERT:
+#ifdef WITH_ED448
+		case KEY_ED448_CERT:
+#endif
 		case KEY_MLDSA44_ED25519_CERT:
 		case KEY_MLDSA87_P384_CERT:
 		case KEY_ECDSA_P256_SK_CERT:

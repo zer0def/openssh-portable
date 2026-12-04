@@ -121,7 +121,7 @@ LTESTS= 	connect \
 		ssh-tty \
 		proxyjump
 
-INTEROP_TESTS=	putty-transfer putty-ciphers putty-kex conch-ciphers
+INTEROP_TESTS=	putty-transfer putty-ciphers putty-kex putty-ed448 conch-ciphers
 INTEROP_TESTS+=	dropbear-ciphers dropbear-kex dropbear-server
 #INTEROP_TESTS+=ssh-com ssh-com-client ssh-com-keygen ssh-com-sftp
 

@@ -13,7 +13,7 @@ mv $OBJ/ssh_proxy $OBJ/ssh_proxy.orig
 
 ktype1=ed25519; ktype2=ed25519; ktype3=ed25519;
 ktype4=ed25519; ktype5=ed25519; ktype6=ed25519;
-ktype7=ed25519
+ktype7=ed25519; ktype8="";
 for t in $SSH_KEYTYPES ; do 
 	case "$t" in
 		ssh-rsa)	ktype2=rsa ;;
@@ -21,6 +21,7 @@ for t in $SSH_KEYTYPES ; do
 		sk-ssh-ed25519@openssh.com)		ktype5=ed25519-sk ;;
 		sk-ecdsa-sha2-nistp256@openssh.com)	ktype6=ecdsa-sk ;;
 		sk-ecdsa-sha2-nistp384@openssh.com)	ktype7=ecdsa384-sk ;;
+		ssh-ed448)	ktype8=ed448 ;;
 	esac
 done
 
@@ -43,6 +44,8 @@ ${SSHKEYGEN} -q -N '' -t $ktype6 -f $OBJ/user_key6 || \
 	fatal "ssh-keygen failed"
 ${SSHKEYGEN} -q -N '' -t $ktype7 -f $OBJ/user_key7 || \
 	fatal "ssh-keygen failed"
+[ -z "$ktype8" ] || { ${SSHKEYGEN} -q -N '' -t $ktype8 -f $OBJ/user_key8 || \
+		fatal "ssh-keygen failed"; }
 ${SSHKEYGEN} -q -s $OBJ/user_ca_key -I "regress user key for $USER" \
 	-z $$ -n ${USER},mekmitasdigoat $OBJ/user_key3 ||
 		fatal "couldn't sign user_key1"
@@ -58,6 +61,9 @@ certopts="$opts -i $OBJ/user_key3 -oCertificateFile=$OBJ/cert_user_key3.pub"
 echo mekmitasdigoat > $OBJ/authorized_principals_$USER
 cat $OBJ/user_key1.pub > $OBJ/authorized_keys_$USER
 cat $OBJ/user_key2.pub >> $OBJ/authorized_keys_$USER
+if [ -n "$ktype8" ]; then
+	cat $OBJ/user_key8.pub >> $OBJ/authorized_keys_$USER
+fi
 
 prepare_config() {
 	(
@@ -78,6 +84,7 @@ keytype() {
 	case "$1" in
 		ecdsa)		printf "ecdsa-sha2-*" ;;
 		ed25519)	printf "ssh-ed25519" ;;
+		ed448)		printf "ssh-ed448" ;;
 		rsa)		printf "rsa-sha2-256,rsa-sha2-512,ssh-rsa" ;;
 		sk-ecdsa)	printf "sk-ecdsa-*" ;;
 		sk-ssh-ed25519)	printf "sk-ssh-ed25519-*" ;;
@@ -106,6 +113,16 @@ ${SSH} $certopts proxy true && fatal "cert succeeded"
 ${SSH} $opts -i $OBJ/user_key1 proxy true || fatal "key1 failed"
 if [ "$ktype1" != "$ktype2" ]; then
 	${SSH} $opts -i $OBJ/user_key2 proxy true && fatal "key2 succeeded"
+fi
+
+# Allow Ed448 only when available.
+if [ -n "$ktype8" ]; then
+	verbose "allow $ktype8"
+	prepare_config "PubkeyAcceptedAlgorithms `keytype $ktype8`"
+	${SSH} $certopts proxy true && fatal "cert succeeded"
+	${SSH} $opts -i $OBJ/user_key1 proxy true && fatal "key1 succeeded"
+	${SSH} $opts -i $OBJ/user_key2 proxy true && fatal "key2 succeeded"
+	${SSH} $opts -i $OBJ/user_key7 proxy true || fatal "key7 failed"
 fi
 
 # Allow all certs. Plain keys should fail.

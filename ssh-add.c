@@ -88,6 +88,9 @@ static char *default_files[] = {
 #endif /* WITH_OPENSSL */
 	_PATH_SSH_CLIENT_ID_ED25519,
 	_PATH_SSH_CLIENT_ID_ED25519_SK,
+#ifdef WITH_ED448
+	_PATH_SSH_CLIENT_ID_ED448,
+#endif
 #ifdef WITH_OPENSSL
 	_PATH_SSH_CLIENT_ID_RSA,
 #endif /* WITH_OPENSSL */
