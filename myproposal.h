@@ -24,12 +24,19 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifdef WITH_OPENSSL
+#define KEX_X448_SHA512 KEX_CURVE448_SHA512 ","
+#else
+#define KEX_X448_SHA512 ""
+#endif
+
 #define KEX_SERVER_KEX	\
 	"mlkem768x25519-sha256," \
 	"sntrup761x25519-sha512," \
 	"sntrup761x25519-sha512@openssh.com," \
-	"ecdh-sha2-nistp384," \
+	KEX_X448_SHA512 \
 	"ecdh-sha2-nistp521," \
+	"ecdh-sha2-nistp384," \
 	"curve25519-sha256," \
 	"curve25519-sha256@libssh.org," \
 	"ecdh-sha2-nistp256"
