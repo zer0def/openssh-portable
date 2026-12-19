@@ -55,6 +55,7 @@
 #define	KEX_ECDH_SHA2_NISTP521		"ecdh-sha2-nistp521"
 #define	KEX_CURVE25519_SHA256		"curve25519-sha256"
 #define	KEX_CURVE25519_SHA256_OLD	"curve25519-sha256@libssh.org"
+#define	KEX_CURVE448_SHA512		"curve448-sha512"
 #define	KEX_SNTRUP761X25519_SHA512	"sntrup761x25519-sha512"
 #define	KEX_SNTRUP761X25519_SHA512_OLD	"sntrup761x25519-sha512@openssh.com"
 #define	KEX_MLKEM768X25519_SHA256	"mlkem768x25519-sha256"
@@ -64,6 +65,7 @@
 #define COMP_DELAYED	2
 
 #define CURVE25519_SIZE 32
+#define CURVE448_SIZE 56
 
 enum kex_init_proposals {
 	PROPOSAL_KEX_ALGS,
@@ -98,6 +100,7 @@ enum kex_exchange {
 	KEX_KEM_SNTRUP761X25519_SHA512,
 	KEX_KEM_MLKEM768X25519_SHA256,
 	KEX_KEM_MLKEM768ECDH_SHA256,
+	KEX_C448_SHA512,
 	KEX_MAX
 };
 
@@ -185,6 +188,8 @@ struct kex {
 	const EC_GROUP *ec_group;	/* ECDH */
 	u_char c25519_client_key[CURVE25519_SIZE]; /* 25519 + KEM */
 	u_char c25519_client_pubkey[CURVE25519_SIZE]; /* 25519 */
+	u_char c448_client_key[CURVE448_SIZE]; /* 448 + KEM */
+	u_char c448_client_pubkey[CURVE448_SIZE]; /* 448 */
 	u_char sntrup761_client_key[crypto_kem_sntrup761_SECRETKEYBYTES]; /* KEM */
 	u_char mlkem768_client_key[crypto_kem_mlkem768_SECRETKEYBYTES]; /* KEM */
 	struct sshbuf *client_pub;
@@ -253,6 +258,13 @@ int	 kex_c25519_enc(struct kex *, const struct sshbuf *, struct sshbuf **,
     struct sshbuf **);
 int	 kex_c25519_dec(struct kex *, const struct sshbuf *, struct sshbuf **);
 
+#ifdef WITH_OPENSSL
+int	 kex_c448_keypair(struct kex *);
+int	 kex_c448_enc(struct kex *, const struct sshbuf *, struct sshbuf **,
+    struct sshbuf **);
+int	 kex_c448_dec(struct kex *, const struct sshbuf *, struct sshbuf **);
+#endif /* WITH_OPENSSL */
+
 int	 kex_kem_sntrup761x25519_keypair(struct kex *);
 int	 kex_kem_sntrup761x25519_enc(struct kex *, const struct sshbuf *,
     struct sshbuf **, struct sshbuf **);
@@ -292,6 +304,20 @@ int	kexc25519_shared_key_ext(const u_char key[CURVE25519_SIZE],
     const u_char pub[CURVE25519_SIZE], struct sshbuf *out, int)
 	__attribute__((__bounded__(__minbytes__, 1, CURVE25519_SIZE)))
 	__attribute__((__bounded__(__minbytes__, 2, CURVE25519_SIZE)));
+
+#ifdef WITH_OPENSSL
+void	kexc448_keygen(u_char key[CURVE448_SIZE], u_char pub[CURVE448_SIZE])
+	__attribute__((__bounded__(__minbytes__, 1, CURVE448_SIZE)))
+	__attribute__((__bounded__(__minbytes__, 2, CURVE448_SIZE)));
+int	kexc448_shared_key(const u_char key[CURVE448_SIZE],
+    const u_char pub[CURVE448_SIZE], struct sshbuf *out)
+	__attribute__((__bounded__(__minbytes__, 1, CURVE448_SIZE)))
+	__attribute__((__bounded__(__minbytes__, 2, CURVE448_SIZE)));
+int	kexc448_shared_key_ext(const u_char key[CURVE448_SIZE],
+    const u_char pub[CURVE448_SIZE], struct sshbuf *out, int)
+	__attribute__((__bounded__(__minbytes__, 1, CURVE448_SIZE)))
+	__attribute__((__bounded__(__minbytes__, 2, CURVE448_SIZE)));
+#endif /* WITH_OPENSSL */
 
 #if defined(DEBUG_KEX) || defined(DEBUG_KEXDH) || defined(DEBUG_KEXECDH)
 void	dump_digest(const char *, const u_char *, int);
